@@ -4,12 +4,18 @@
 !/data/db/toLoad
 !/data/db/toLoad/*
 
+# Semantic works data files
+/data/files
+/data/cl-authorization
+/data/consumers
+
 # Vocab fetch files /data/vocab-fetch
 /data/vocab-fetch/*
 !/data/vocab-fetch/.gitkeep
 
 # Search
 /data/elasticsearch
+/data/search
 /config/search/update-handler.store
 
 docker-compose.override.yml
