@@ -158,6 +158,103 @@ This can be included by passing the `docker-compose.monitoring.yml` to `docker c
 COMPOSE_FILE=docker-compose.yml:docker-compose.monitoring.yml:docker-compose.override.yml
 ```
 
+### Job statuses
+
+The following query can be used to see a list of the latest job in each status, for each step, for each vocabulary:
+
+```
+PREFIX void: <http://rdfs.org/ns/void#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX vex: <http://mu.semte.ch/vocabularies/ext/>
+PREFIX tasks: <http://redpencil.data.gift/vocabularies/tasks/>
+PREFIX adms: <http://www.w3.org/ns/adms#>
+
+SELECT ?vocabLabel ?job ?status (max(?time) as ?latest) WHERE {
+  ?task tasks:operation ?job .
+  {
+    ?task tasks:resultsContainer ?rc .
+    ?rc vex:content ?content .
+    ?content a vex:VocabularyMeta;
+        rdfs:label ?vocabLabel .
+  } UNION {
+    {
+      ?task tasks:inputContainer ?ic .
+      ?ic vex:content ?content .
+      ?content a vex:VocabularyMeta;
+          rdfs:label ?vocabLabel .
+    } UNION {
+      ?content a void:Dataset .
+      ?vocab vex:sourceDataset ?content;
+          rdfs:label ?vocabLabel .
+    }
+  }
+  ?task adms:status ?status;
+      dct:modified ?time .
+}
+group by ?vocabLabel ?job ?status
+order by ?vocabLabel ?job ?status
+```
+
+### Item counts at different stages
+
+The triplestore can be queried directly to gather statistics on how many resources exist at different stages.
+
+Resources synced from LDES feeds:
+```
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX vex: <http://mu.semte.ch/vocabularies/ext/>
+
+SELECT ?vocab ?vocabLabel (count(distinct(?sub)) as ?resources) WHERE {
+  GRAPH ?g {
+    FILTER contains(str(?g), "http://datasets.vocabsearch.local/")
+    ?sub ?pred ?obj .
+  }
+  ?ds vex:datasetGraph ?g .
+  ?vocab vex:sourceDataset ?ds ;
+       rdfs:label ?vocabLabel .
+}
+GROUP BY ?vocab ?vocabLabel
+```
+
+Resources after content unification:
+```
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX vex: <http://mu.semte.ch/vocabularies/ext/>
+
+SELECT ?vocab ?vocabLabel (count(distinct(?sub)) as ?resources) WHERE {
+  GRAPH <http://mu.semte.ch/graphs/public> {
+    ?sub a skos:Concept;
+      dct:source ?source .
+  }
+  ?vocab vex:sourceDataset ?source;
+   rdfs:label ?vocabLabel .
+}
+GROUP BY ?vocab ?vocabLabel
+```
+
+Counts for different entities in datasets:
+```
+PREFIX void: <http://rdfs.org/ns/void#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX vex: <http://mu.semte.ch/vocabularies/ext/>
+
+SELECT ?vocab ?vocabLabel ?type ?props ?classes ?triples ?entities WHERE {
+  ?source a void:Dataset;
+    dct:type ?type;
+    void:properties ?props;
+    void:classes ?classes;
+    void:triples ?triples;
+    void:entities ?entities .
+  ?vocab vex:sourceDataset ?source;
+       rdfs:label ?vocabLabel .
+}
+order by ?vocab ?entities
+```
+
 #### Finding out which service returned an error
 `./config/dispatcher/dispatcher.ex` has the dispatcher configuration. The dispatcher forwards requests to specific services. Find out to which service your request was forwarded and check the logs of the specific service.
 
