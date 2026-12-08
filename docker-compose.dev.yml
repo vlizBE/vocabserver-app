@@ -43,10 +43,16 @@ services:
       LOG_SPARQL_QUERIES: "true"
       LOG_SPARQL_UPDATES: "true"
   vocab-fetch:
+    image: !reset null
+    build:
+      context: ./services/vocab-fetch
     restart: no
     environment:
       LOG_LEVEL: "DEBUG"
   content-unification:
+    image: !reset null
+    build:
+      context: ./services/content-unification
     restart: no
     environment:
       LOG_LEVEL: "DEBUG"
@@ -57,6 +63,9 @@ services:
     environment:
       LOG_LEVEL: "DEBUG"
   vocab-configs:
+    image: !reset null
+    build:
+      context: ./services/vocab-configs
     restart: no
   yasgui:
     # DEV purpose: debug built in triplestore

@@ -110,8 +110,6 @@ services:
     restart: always
     logging: *default-logging
   vocab-fetch:
-    build:
-      context: ./services/vocab-fetch
     image: ${REG_NS:-vocabserver_app}/vocab-fetch:${BUILD_TAG:-latest}
     volumes:
       - ./data/files:/share
@@ -127,8 +125,6 @@ services:
     restart: always
     logging: *default-logging
   content-unification:
-    build:
-      context: ./services/content-unification
     image: ${REG_NS:-vocabserver_app}/content-unification:${BUILD_TAG:-latest}
     volumes:
       - ./data/files:/share
@@ -163,8 +159,6 @@ services:
     restart: always
     logging: *default-logging
   vocab-configs:
-    build:
-      context: ./services/vocab-configs
     image: ${REG_NS:-vocabserver_app}/vocab-configs:${BUILD_TAG:-latest}
     environment:
       MU_APPLICATION_FILE_STORAGE_PATH: "vocab-configs/"
