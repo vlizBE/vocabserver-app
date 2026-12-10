@@ -165,20 +165,20 @@ PREFIX task: <http://redpencil.data.gift/vocabularies/tasks/>
 PREFIX adms: <http://www.w3.org/ns/adms#>
 PREFIX ext: <http://mu.semte.ch/vocabularies/ext/>
 
-SELECT (?task as ?uri) (?uuid as ?id) ?created WHERE {
+SELECT DISTINCT (?task as ?uri) (?uuid as ?id) ?created WHERE {
     GRAPH $graph {
         ?task a task:Task ;
-        adms:status <http://redpencil.data.gift/id/concept/JobStatus/scheduled> ;
-        dct:created ?created ;
-        task:operation $operation ;
-        mu:uuid ?uuid .
-        $task_contents_triples 
+            adms:status <http://redpencil.data.gift/id/concept/JobStatus/scheduled> ;
+            dct:created ?created ;
+            task:operation $operation ;
+            mu:uuid ?uuid .
+        $task_contents_triples
     }
-} 
+}
 """)
     task_contents = ""
     if inputs:
-        task_contents = f"?task task:inputContainer/ext:content {','.join([sparql_escape_uri(i) for i in inputs])}."
+        task_contents = f"?task task:inputContainer/ext:content ?content. VALUES ?content {{{' '.join([sparql_escape_uri(i) for i in inputs])}}}"
     else:
         # todo if no inputs is given, this should return task with no input (add a FILTER?). Not needed at this point
         raise Exception(
@@ -198,7 +198,7 @@ def get_input_contents_task(task_uri, graph):
 PREFIX task: <http://redpencil.data.gift/vocabularies/tasks/>
 PREFIX ext: <http://mu.semte.ch/vocabularies/ext/>
 
-SELECT ?content WHERE {
+SELECT DISTINCT ?content WHERE {
     GRAPH $graph {
         $task_uri a task:Task ;
                   task:inputContainer/ext:content ?content.
