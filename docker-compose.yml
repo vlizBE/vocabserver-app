@@ -146,14 +146,16 @@ services:
     logging: *default-logging
   webcomponent:
     image: ghcr.io/vlizbe/vocabserver-webcomponent:${BUILD_TAG:-latest}
+    restart: always
   ldes-consumer-manager:
-    image: redpencil/ldes-consumer-manager:feature-python-upgrade
+    image: redpencil/ldes-consumer-manager:feature-state-volumes
     environment:
       MU_NETWORK: ldes-consumers
       MODE: "${MODE:-production}"
-      CONSUMER_IMAGE: redpencil/ldes-consumer:0.9.0
+      CONSUMER_IMAGE: redpencil/ldes-consumer:feature-ldes-client-0.6.2
       COMPOSE_PROJECT: "vocabserver-app"
       REMOVE_CONTAINERS_ON_DELETE: "true" # delete containers if dataset gets deleted
+      CONSUMER_STATE_DIR: "$PWD/data/consumers"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"
     restart: always
@@ -168,6 +170,8 @@ services:
       MU_SPARQL_DIRECT_UPDATEPOINT:  "http://triplestore:8890/sparql"
     volumes:
       - ./data/files:/share
+    restart: always
+    logging: *default-logging
 networks:
   ldes-consumers:
     name: ldes-consumers
